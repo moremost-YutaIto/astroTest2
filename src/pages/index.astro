@@ -2,9 +2,45 @@
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/03organisms/Hero.astro';
 import NewsSection from '../components/03organisms/NewsSection.astro';
+import { wpGraphQL } from '../lib/wpgraphql';
+
+type MagazineNode = {
+  uri: string;
+  title: string;
+  date?: string | null;
+  featuredImage?: { node?: { sourceUrl?: string | null; altText?: string | null } | null } | null;
+};
+
+const data = await wpGraphQL<{ allMagazine: { nodes: MagazineNode[] } }>(
+  /* GraphQL */ `
+    query HomeNews {
+      allMagazine(first: 3) {
+        nodes {
+          uri
+          title
+          date
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+        }
+      }
+    }
+  `
+);
+
+const newsItems = data.allMagazine.nodes.map((m) => ({
+  href: m.uri,
+  title: m.title,
+  date: m.date ?? undefined,
+  image: m.featuredImage?.node?.sourceUrl ?? undefined,
+  imageAlt: m.featuredImage?.node?.altText ?? undefined,
+}));
 ---
 
 <Layout title="トップページ | COMPANY" description="会社の説明文が入ります。">
   <Hero />
-  <NewsSection />
+  <NewsSection items={newsItems} />
 </Layout>

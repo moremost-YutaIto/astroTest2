@@ -3,26 +3,16 @@ import Heading from '../01atoms/Heading.astro';
 import Btn from '../01atoms/Btn.astro';
 import Card from '../02molecules/Card.astro';
 
-const newsList = [
-  {
-    href: '/news/1',
-    tag: 'お知らせ',
-    date: '2026-04-01',
-    title: '2026年度 新卒採用エントリー受付を開始しました',
-  },
-  {
-    href: '/news/2',
-    tag: 'プレスリリース',
-    date: '2026-03-15',
-    title: '株式会社○○と業務提携契約を締結いたしました',
-  },
-  {
-    href: '/news/3',
-    tag: 'お知らせ',
-    date: '2026-03-01',
-    title: 'ゴールデンウィーク期間中の営業について',
-  },
-];
+type NewsItem = {
+  href: string;
+  image?: string;
+  imageAlt?: string;
+  tag?: string;
+  date?: string;
+  title: string;
+};
+
+const { items = [] } = Astro.props as { items?: NewsItem[] };
 ---
 
 <section class="news">
@@ -33,9 +23,11 @@ const newsList = [
     </div>
 
     <div class="news__list">
-      {newsList.map((item) => (
+      {items.map((item) => (
         <Card
           href={item.href}
+          image={item.image}
+          imageAlt={item.imageAlt}
           tag={item.tag}
           date={item.date}
           title={item.title}

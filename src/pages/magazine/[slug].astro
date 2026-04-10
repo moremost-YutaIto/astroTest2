@@ -1,0 +1,135 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/03organisms/PageHero.astro';
+import { wpGraphQL } from '../../lib/wpgraphql';
+
+type Magazine = {
+  title: string;
+  date?: string | null;
+  content?: string | null;
+  featuredImage?: { node?: { sourceUrl?: string | null; altText?: string | null } | null } | null;
+};
+
+export async function getStaticPaths() {
+  const data = await wpGraphQL<{ allMagazine: { nodes: Array<{ slug: string }> } }>(
+    /* GraphQL */ `
+      query MagazineSlugs {
+        allMagazine(first: 1000) {
+          nodes {
+            slug
+          }
+        }
+      }
+    `
+  );
+
+  return data.allMagazine.nodes
+    .filter((n) => n.slug)
+    .map((n) => ({
+      params: { slug: n.slug },
+    }));
+}
+
+const { slug } = Astro.params as { slug: string };
+
+const data = await wpGraphQL<{ magazine: Magazine | null }>(
+  /* GraphQL */ `
+    query MagazineDetail($slug: ID!) {
+      magazine(id: $slug, idType: SLUG) {
+        title
+        date
+        content
+        featuredImage {
+          node {
+            sourceUrl
+            altText
+          }
+        }
+      }
+    }
+  `,
+  { slug }
+);
+
+const magazine = data.magazine;
+if (!magazine) {
+  throw new Error(`[magazine] Not found: ${slug}`);
+}
+---
+
+<Layout title={`${magazine.title} | COMPANY`} description="">
+  <PageHero title={magazine.title} en="Magazine" />
+
+  <article class="magazine">
+    <div class="magazine__inner">
+      {magazine.date && (
+        <time class="magazine__date" datetime={magazine.date}>
+          {magazine.date.slice(0, 10)}
+        </time>
+      )}
+
+      {magazine.featuredImage?.node?.sourceUrl && (
+        <figure class="magazine__hero">
+          <img
+            src={magazine.featuredImage.node.sourceUrl}
+            alt={magazine.featuredImage.node.altText ?? ''}
+            loading="eager"
+          />
+        </figure>
+      )}
+
+      {magazine.content && <div class="magazine__content" set:html={magazine.content} />}
+    </div>
+  </article>
+</Layout>
+
+<style lang="scss">
+  @use '../../styles/global/functions' as *;
+  @use '../../styles/global/mixin' as *;
+
+  .magazine {
+    padding: 96px 0;
+
+    @include media() {
+      padding: 64px 0;
+    }
+
+    &__inner {
+      @include container();
+      max-width: 880px;
+    }
+
+    &__date {
+      display: block;
+      font-family: font('en');
+      font-size: 1.4rem;
+      color: #888a94;
+      margin-bottom: 20px;
+    }
+
+    &__hero {
+      margin: 0 0 32px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: color('gray');
+
+      img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+    }
+
+    &__content {
+      font-size: 1.6rem;
+      line-height: 1.9;
+
+      :global(img) {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+    }
+  }
+</style>
+

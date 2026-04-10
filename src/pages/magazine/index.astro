@@ -1,0 +1,88 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/03organisms/PageHero.astro';
+import Card from '../../components/02molecules/Card.astro';
+import { wpGraphQL } from '../../lib/wpgraphql';
+
+type MagazineNode = {
+  uri: string;
+  title: string;
+  date?: string | null;
+  featuredImage?: { node?: { sourceUrl?: string | null; altText?: string | null } | null } | null;
+};
+
+const data = await wpGraphQL<{ allMagazine: { nodes: MagazineNode[] } }>(
+  /* GraphQL */ `
+    query MagazineIndex {
+      allMagazine(first: 100) {
+        nodes {
+          uri
+          title
+          date
+          featuredImage {
+            node {
+              sourceUrl
+              altText
+            }
+          }
+        }
+      }
+    }
+  `
+);
+
+const magazines = data.allMagazine.nodes;
+---
+
+<Layout title="マガジン | COMPANY" description="記事一覧です。">
+  <PageHero title="マガジン" en="Magazine" />
+
+  <section class="magazine-index">
+    <div class="magazine-index__inner">
+      <div class="magazine-index__grid">
+        {magazines.map((m) => (
+          <Card
+            href={m.uri}
+            image={m.featuredImage?.node?.sourceUrl ?? undefined}
+            imageAlt={m.featuredImage?.node?.altText ?? undefined}
+            date={m.date ?? undefined}
+            title={m.title}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style lang="scss">
+  @use '../../styles/global/functions' as *;
+  @use '../../styles/global/mixin' as *;
+
+  .magazine-index {
+    padding: 96px 0;
+
+    @include media() {
+      padding: 64px 0;
+    }
+
+    &__inner {
+      @include container();
+    }
+
+    &__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px 32px;
+
+      @include media('tb') {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      @include media() {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+  }
+</style>
+
