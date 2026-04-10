@@ -3,32 +3,14 @@ import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/03organisms/PageHero.astro';
 import { wpGraphQL } from '../../lib/wpgraphql';
 
+export const prerender = false;
+
 type Magazine = {
   title: string;
   date?: string | null;
   content?: string | null;
   featuredImage?: { node?: { sourceUrl?: string | null; altText?: string | null } | null } | null;
 };
-
-export async function getStaticPaths() {
-  const data = await wpGraphQL<{ allMagazine: { nodes: Array<{ slug: string }> } }>(
-    /* GraphQL */ `
-      query MagazineSlugs {
-        allMagazine(first: 1000) {
-          nodes {
-            slug
-          }
-        }
-      }
-    `
-  );
-
-  return data.allMagazine.nodes
-    .filter((n) => n.slug)
-    .map((n) => ({
-      params: { slug: n.slug },
-    }));
-}
 
 const { slug } = Astro.params as { slug: string };
 
