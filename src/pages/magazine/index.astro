@@ -4,6 +4,8 @@ import PageHero from '../../components/03organisms/PageHero.astro';
 import Card from '../../components/02molecules/Card.astro';
 import { wpGraphQL } from '../../lib/wpgraphql';
 
+export const prerender = false;
+
 type MagazineNode = {
   uri: string;
   title: string;

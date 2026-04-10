@@ -34,9 +34,12 @@ export async function wpGraphQL<
 
   const res = await fetch(url, {
     method: 'POST',
+    // SSR時にCloudflare側のキャッシュに乗らないようにする
+    cache: 'no-store',
     headers: {
       'content-type': 'application/json',
       accept: 'application/json',
+      'cache-control': 'no-cache',
       ...(basicAuth ? { authorization: basicAuth } : {}),
     },
     body: JSON.stringify({ query, variables }),
