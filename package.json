@@ -9,11 +9,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "wrangler:dev": "npm run build && wrangler dev --config dist/server/wrangler.json",
+    "deploy": "npm run build && wrangler deploy --config dist/server/wrangler.json"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.1.8",
     "astro": "^6.1.5",
     "sass": "^1.99.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.81.1"
   }
 }
